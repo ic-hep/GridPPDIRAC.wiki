@@ -13,8 +13,13 @@ Note that the above example also introduces a -u so that the externals are fetch
 #### IPv6 Support
 
 #### Apache frontend
-This isn't actually a direct feature of the GridPPDIRAC module, as it requires no changes to the code. These are the steps needed to run apache instead of lighttpd as the frontend for Apache.
+This isn't actually a direct feature of the GridPPDIRAC module, as it requires no changes to the code. These are the steps needed to run apache instead of lighttpd as the frontend for Apache. You'll need the normal hostcert/hostkey/grid certs in /etc/grid-security all owned by root.
+
 * Stop the Web_httpd module if it is running (`sv stop .../start/Web_httpd`)
 * Remove the startup/Web_httpd symlink to disable the old webserver.
 * Install httpd, mod_ssl.
 * If using SELinux, `setsebool -P httpd_can_network_connect=1`.
+* Copy dirac.conf to /etc/httpd/conf.d (This can be found in the GridPPDIRAC Extras directory).
+* Edit /etc/sysconfig/httpd and export DIRAC_ROOT=<top dirac dir>
+* Start Apache.
+
