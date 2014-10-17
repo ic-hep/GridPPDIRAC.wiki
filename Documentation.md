@@ -11,3 +11,10 @@ An example configuration might be:
 Note that the above example also introduces a -u so that the externals are fetched from a local so that it knows of the existence of the GridPP pilot module (the webserver also has IPv6 support). The ordering of different options isn't important (although the ordering of the -t options does set the order they're checked out in).
 
 #### IPv6 Support
+
+#### Apache frontend
+This isn't actually a direct feature of the GridPPDIRAC module, as it requires no changes to the code. These are the steps needed to run apache instead of lighttpd as the frontend for Apache.
+* Stop the Web_httpd module if it is running (`sv stop .../start/Web_httpd`)
+* Remove the startup/Web_httpd symlink to disable the old webserver.
+* Install httpd, mod_ssl.
+* If using SELinux, `setsebool -P httpd_can_network_connect=1`.
