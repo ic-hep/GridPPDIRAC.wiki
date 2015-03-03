@@ -10,7 +10,28 @@ An example configuration might be:
 
 Note that the above example also introduces a -u so that the externals are fetched from a local so that it knows of the existence of the GridPP pilot module (the webserver also has IPv6 support). The ordering of different options isn't important (although the ordering of the -t options does set the order they're checked out in).
 
-#### IPv6 Support
+#### Multi-VO UsersAndGroups Agent
+This agent replaces the UsersAndGroups one with one capable of populating the registry from multiple different VOMS servers.
+
+The VOMS server addresses should be specified in the registry:
+```
+/Registry/VOMS/URLs/<VO>/VOMSAdmin = https://voms.server/.../VOMSAdmin
+/Registry/VOMS/URLs/<VO>/VOMSAttributes = https://voms.server/.../VOMSAttributes
+```
+
+VO Role to group mappings must then be specified in the mappings section. Any DIRAC groups referenced here will be fully controlled by the Agent (manually added users will be removed), all other groups will remain untouched. The most specific path is matched, so a catch-all FQAN of "/<vo>" should match all of the VO users.
+```
+/Registry/VOMS/Mapping/<group> = <FQAN>
+```
+
+For example, the GridPP VO could be automatically kept up-to-date in the DIRAC registry with the following entries:
+```
+/Registry/VOMS/URLs/gridpp/VOMSAdmin = https://voms.gridpp.ac.uk:8443/voms/gridpp/services/VOMSAdmin
+/Registry/VOMS/URLs/gridpp/VOMSAttributes = https://voms.gridpp.ac.uk:8443/voms/gridpp/services/VOMSAttributes
+/Registry/VOMS/Mapping/gridpp_user = /gridpp
+/Registry/VOMS/Mapping/gridpp_pilot = /gridpp/Role=pilot
+```
+The default run frequency for this agent is 6 hours, but it can be altered via the usual PollingTime config variable if required.
 
 #### Apache frontend
 This isn't actually a direct feature of the GridPPDIRAC module, as it requires no changes to the code. These are the steps needed to run apache instead of lighttpd as the frontend for Apache. You'll need the normal hostcert/hostkey/grid certs in /etc/grid-security all owned by root.
